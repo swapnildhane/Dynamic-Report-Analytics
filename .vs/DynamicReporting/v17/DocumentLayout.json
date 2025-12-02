@@ -1,0 +1,113 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Users\\RENTIT\\source\\repos\\DynamicReporting\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{0F7226A5-D792-437C-B745-46E5D9546F8F}|DynamicReporting\\DynamicReporting.csproj|c:\\users\\rentit\\source\\repos\\dynamicreporting\\dynamicreporting\\views\\dashboard\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{0F7226A5-D792-437C-B745-46E5D9546F8F}|DynamicReporting\\DynamicReporting.csproj|solutionrelative:dynamicreporting\\views\\dashboard\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{0F7226A5-D792-437C-B745-46E5D9546F8F}|DynamicReporting\\DynamicReporting.csproj|c:\\users\\rentit\\source\\repos\\dynamicreporting\\dynamicreporting\\wwwroot\\js\\site.js||{14D17961-FE51-464D-9111-C4AF11D7D99A}",
+      "RelativeMoniker": "D:0:0:{0F7226A5-D792-437C-B745-46E5D9546F8F}|DynamicReporting\\DynamicReporting.csproj|solutionrelative:dynamicreporting\\wwwroot\\js\\site.js||{14D17961-FE51-464D-9111-C4AF11D7D99A}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{0F7226A5-D792-437C-B745-46E5D9546F8F}|DynamicReporting\\DynamicReporting.csproj|c:\\users\\rentit\\source\\repos\\dynamicreporting\\dynamicreporting\\views\\dashboard\\_importmodal.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{0F7226A5-D792-437C-B745-46E5D9546F8F}|DynamicReporting\\DynamicReporting.csproj|solutionrelative:dynamicreporting\\views\\dashboard\\_importmodal.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{0F7226A5-D792-437C-B745-46E5D9546F8F}|DynamicReporting\\DynamicReporting.csproj|c:\\users\\rentit\\source\\repos\\dynamicreporting\\dynamicreporting\\views\\shared\\_layout.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{0F7226A5-D792-437C-B745-46E5D9546F8F}|DynamicReporting\\DynamicReporting.csproj|solutionrelative:dynamicreporting\\views\\shared\\_layout.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{0F7226A5-D792-437C-B745-46E5D9546F8F}|DynamicReporting\\DynamicReporting.csproj|c:\\users\\rentit\\source\\repos\\dynamicreporting\\dynamicreporting\\controllers\\dashboardcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{0F7226A5-D792-437C-B745-46E5D9546F8F}|DynamicReporting\\DynamicReporting.csproj|solutionrelative:dynamicreporting\\controllers\\dashboardcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 1,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedHeight": 200,
+          "SelectedChildIndex": 4,
+          "Children": [
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{1c4feeaa-4718-4aa9-859d-94ce25d182ba}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:2090367263:0:{81164725-9a96-4ece-a4cb-440d8fd285e5}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "site.js",
+              "DocumentMoniker": "C:\\Users\\RENTIT\\source\\repos\\DynamicReporting\\DynamicReporting\\wwwroot\\js\\site.js",
+              "RelativeDocumentMoniker": "DynamicReporting\\wwwroot\\js\\site.js",
+              "ToolTip": "C:\\Users\\RENTIT\\source\\repos\\DynamicReporting\\DynamicReporting\\wwwroot\\js\\site.js",
+              "RelativeToolTip": "DynamicReporting\\wwwroot\\js\\site.js",
+              "ViewState": "AQIAADIBAAAAAAAAAAAkwG8BAAAAAAAA",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001646|",
+              "WhenOpened": "2025-12-01T06:13:45.714Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "_ImportModal.cshtml",
+              "DocumentMoniker": "C:\\Users\\RENTIT\\source\\repos\\DynamicReporting\\DynamicReporting\\Views\\Dashboard\\_ImportModal.cshtml",
+              "RelativeDocumentMoniker": "DynamicReporting\\Views\\Dashboard\\_ImportModal.cshtml",
+              "ToolTip": "C:\\Users\\RENTIT\\source\\repos\\DynamicReporting\\DynamicReporting\\Views\\Dashboard\\_ImportModal.cshtml",
+              "RelativeToolTip": "DynamicReporting\\Views\\Dashboard\\_ImportModal.cshtml",
+              "ViewState": "AQIAAAAAAAAAAAAAAAAAAA0AAABHAAAA",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-12-01T06:12:49.473Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "Index.cshtml",
+              "DocumentMoniker": "C:\\Users\\RENTIT\\source\\repos\\DynamicReporting\\DynamicReporting\\Views\\Dashboard\\Index.cshtml",
+              "RelativeDocumentMoniker": "DynamicReporting\\Views\\Dashboard\\Index.cshtml",
+              "ToolTip": "C:\\Users\\RENTIT\\source\\repos\\DynamicReporting\\DynamicReporting\\Views\\Dashboard\\Index.cshtml",
+              "RelativeToolTip": "DynamicReporting\\Views\\Dashboard\\Index.cshtml",
+              "ViewState": "AQIAAAAAAAAAAAAAAAAAADAAAAAAAAAA",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-12-01T06:12:14.376Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "DashboardController.cs",
+              "DocumentMoniker": "C:\\Users\\RENTIT\\source\\repos\\DynamicReporting\\DynamicReporting\\Controllers\\DashboardController.cs",
+              "RelativeDocumentMoniker": "DynamicReporting\\Controllers\\DashboardController.cs",
+              "ToolTip": "C:\\Users\\RENTIT\\source\\repos\\DynamicReporting\\DynamicReporting\\Controllers\\DashboardController.cs",
+              "RelativeToolTip": "DynamicReporting\\Controllers\\DashboardController.cs",
+              "ViewState": "AQIAAAAAAAAAAAAAAAAAAAYAAAAiAAAA",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-12-01T06:11:34.9Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "_Layout.cshtml",
+              "DocumentMoniker": "C:\\Users\\RENTIT\\source\\repos\\DynamicReporting\\DynamicReporting\\Views\\Shared\\_Layout.cshtml",
+              "RelativeDocumentMoniker": "DynamicReporting\\Views\\Shared\\_Layout.cshtml",
+              "ToolTip": "C:\\Users\\RENTIT\\source\\repos\\DynamicReporting\\DynamicReporting\\Views\\Shared\\_Layout.cshtml",
+              "RelativeToolTip": "DynamicReporting\\Views\\Shared\\_Layout.cshtml",
+              "ViewState": "AQIAADAAAAAAAAAAAAAAAD0AAAAAAAAA",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-12-01T05:45:13.013Z",
+              "EditorCaption": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

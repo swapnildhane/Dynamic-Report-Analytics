@@ -1,0 +1,39 @@
+{
+  "version": "1.0",
+  "defaultProvider": "cdnjs",
+  "libraries": [
+    {
+      "library": "gridstack.js@12.3.3",
+      "destination": "wwwroot/lib/gridstack.js/"
+    },
+    {
+      "library": "Chart.js@4.5.0",
+      "destination": "wwwroot/lib/Chart.js/",
+      "files": [
+        "chart.umd.js",
+        "chart.umd.min.js"
+      ]
+    },
+    {
+      "library": "xlsx@0.18.5",
+      "destination": "wwwroot/lib/xlsx/",
+      "files": [
+        "xlsx.full.min.js"
+      ]
+    },
+    {
+      "library": "FileSaver.js@2.0.5",
+      "destination": "wwwroot/lib/FileSaver.js/",
+      "files": [
+        "FileSaver.min.js"
+      ]
+    },
+    {
+      "library": "html2canvas@1.4.1",
+      "destination": "wwwroot/lib/html2canvas/",
+      "files": [
+        "html2canvas.min.js"
+      ]
+    }
+  ]
+}

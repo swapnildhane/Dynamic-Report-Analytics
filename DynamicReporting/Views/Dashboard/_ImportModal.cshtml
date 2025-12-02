@@ -1,0 +1,23 @@
+﻿<div class="modal fade" id="importModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">Import Excel File</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+
+                <input id="excelFile" type="file" class="form-control" accept=".xlsx,.xls" />
+
+                <button class="btn btn-success mt-3" onclick="ReadExcel()">
+                    Preview Excel
+                </button>
+
+                <div id="excelPreview" class="mt-4"></div>
+
+            </div>
+        </div>
+    </div>
+</div>
