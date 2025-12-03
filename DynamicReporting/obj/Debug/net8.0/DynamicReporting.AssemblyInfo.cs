@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("DynamicReporting")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+90159c0cf371f14621e00faa957e6205723ecc67")]
 [assembly: System.Reflection.AssemblyProductAttribute("DynamicReporting")]
 [assembly: System.Reflection.AssemblyTitleAttribute("DynamicReporting")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

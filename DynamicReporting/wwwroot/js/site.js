@@ -1,368 +1,401 @@
-﻿// -------------------------------
-// EXCEL IMPORT (Already done by you)
-// -------------------------------
+﻿// ---------- Day3 Part2 - Full JS (cleaned & fixed) ----------
+
+// Excel import storage
 let importedData = [];
 let importedColumns = [];
 
-function ReadExcel() {
-    const fileInput = document.getElementById("excelFile");
-    const file = fileInput.files[0];
+// Initialize GridStack
+var grid;
+document.addEventListener("DOMContentLoaded", function () {
+    grid = GridStack.init({ cellHeight: 120, float: true, disableOneColumnMode: false }, '#grid-dashboard');
 
-    if (!file) {
-        alert("Please select an Excel file!");
+    // load excel cache if present
+    if (localStorage.getItem('excelData')) {
+        importedData = JSON.parse(localStorage.getItem('excelData'));
+        importedColumns = JSON.parse(localStorage.getItem('excelColumns') || '[]');
+        RenderImportedTable(importedData);
+    }
+
+    // after init, load saved dashboard
+    LoadDashboard();
+});
+
+// ---------------- Excel Import ----------------
+function ReadExcel() {
+    const fileInput = document.getElementById('excelFile');
+    if (!fileInput || !fileInput.files || !fileInput.files[0]) {
+        alert('Please select an Excel file!');
+        return;
+    }
+    const file = fileInput.files[0];
+    const reader = new FileReader();
+    reader.onload = function (e) {
+        const data = new Uint8Array(e.target.result);
+        const workbook = XLSX.read(data, { type: 'array' });
+        const sheet = workbook.Sheets[workbook.SheetNames[0]];
+        importedData = XLSX.utils.sheet_to_json(sheet, { defval: "" });
+        if (!importedData || importedData.length === 0) {
+            alert('Excel has no data');
+            return;
+        }
+        importedColumns = Object.keys(importedData[0]);
+
+        localStorage.setItem('excelData', JSON.stringify(importedData));
+        localStorage.setItem('excelColumns', JSON.stringify(importedColumns));
+
+        RenderImportedTable(importedData);
+    };
+    reader.readAsArrayBuffer(file);
+}
+
+function RenderImportedTable(rows) {
+    if (!rows || rows.length === 0) {
+        document.getElementById('excelPreview').innerHTML = '<div class="text-muted">No preview</div>';
+        return;
+    }
+    let html = '<div class="table-responsive"><table class="table table-bordered table-sm"><thead><tr>';
+    importedColumns.forEach(c => html += `<th>${c}</th>`);
+    html += '</tr></thead><tbody>';
+    rows.forEach(r => {
+        html += '<tr>';
+        importedColumns.forEach(c => html += `<td>${r[c] ?? ''}</td>`);
+        html += '</tr>';
+    });
+    html += '</tbody></table></div>';
+    document.getElementById('excelPreview').innerHTML = html;
+}
+
+// ---------- Widget creation (chart/table/kpi) ----------
+function AddChartWidget() { AddWidget('chart'); }
+function AddTableWidget() { AddWidget('table'); }
+function AddKPIWidget() { AddWidget('kpi'); }
+
+function AddWidget(type) {
+    // unique id
+    const id = 'w_' + Date.now() + '_' + Math.floor(Math.random() * 9999);
+    const el = document.createElement('div');
+    el.className = 'grid-stack-item';
+    el.setAttribute('gs-w', '4');
+    el.setAttribute('gs-h', '4');
+    el.setAttribute('data-id', id);
+    el.setAttribute('data-type', type);
+
+    // widget inner html
+    let inner = `
+    <div class="grid-stack-item-content bg-white shadow p-2 rounded border">
+      <div class="d-flex justify-content-between align-items-center">
+        <h6 class="mb-0">${type.toUpperCase()} Widget</h6>
+        <div>
+          ${type === 'chart' ? `<button class="btn btn-sm btn-info" onclick="OpenChartSettings('${id}')">⚙</button>` : ''}
+          <button class="btn btn-sm btn-danger" onclick="RemoveWidget(this)">X</button>
+        </div>
+      </div>
+      <div class="widget-body mt-2" style="height:260px; position:relative;">
+        ${type === 'chart' ? `<canvas id="${id}_canvas" style="width:100%; height:100%; display:block;"></canvas>` : ''}
+        ${type === 'table' ? `<div class="table-responsive"><table id="${id}_table" class="table table-sm table-striped"></table></div>` : ''}
+        ${type === 'kpi' ? `<div class="d-flex align-items-center justify-content-center" style="height:100%"><h2 id="${id}_value" class="mb-0 text-primary">0</h2></div>` : ''}
+      </div>
+    </div>
+  `;
+    el.innerHTML = inner;
+
+    // append & initialize widget
+    document.getElementById('grid-dashboard').appendChild(el);
+    grid.makeWidget(el);
+
+    // init type specific content
+    if (type === 'chart') InitDefaultChart(id);
+    if (type === 'table') InitTable(id);
+    if (type === 'kpi') InitKPI(id);
+
+    // auto-save small delay
+    setTimeout(SaveDashboard, 200);
+}
+
+// ---------- Chart init (default: use first col for labels, numeric cols as datasets) ----------
+function InitDefaultChart(widgetId) {
+    if (!importedData || importedData.length === 0) {
+        // create empty demo chart
+        const canvas = document.getElementById(widgetId + '_canvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        if (window[widgetId]) window[widgetId].destroy();
+        window[widgetId] = new Chart(ctx, { type: 'bar', data: { labels: ['No Data'], datasets: [{ label: 'No Data', data: [0], backgroundColor: '#888' }] }, options: { responsive: true, maintainAspectRatio: false } });
         return;
     }
 
-    const reader = new FileReader();
-
-    reader.onload = function (e) {
-        const data = new Uint8Array(e.target.result);
-        const workbook = XLSX.read(data, { type: "array" });
-        const sheet = workbook.Sheets[workbook.SheetNames[0]];
-
-        // Convert sheet → json rows
-        importedData = XLSX.utils.sheet_to_json(sheet, { defval: "" });
-
-        // Extract column names dynamically
-        importedColumns = Object.keys(importedData[0]);
-
-
-        localStorage.setItem("excelData", JSON.stringify(importedData));
-        localStorage.setItem("excelColumns", JSON.stringify(importedColumns));
-        // Render preview
-        RenderImportedTable(importedData);
-    };
-
-    reader.readAsArrayBuffer(file);
-}
-function RenderImportedTable(rows) {
-    let html = "<table class='table table-bordered'><thead><tr>";
-
-    importedColumns.forEach(col => {
-        html += `<th>${col}</th>`;
-    });
-
-    html += "</tr></thead><tbody>";
-
-    rows.forEach(r => {
-        html += "<tr>";
-        importedColumns.forEach(col => {
-            html += `<td>${r[col]}</td>`;
-        });
-        html += "</tr>";
-    });
-
-    html += "</tbody></table>";
-
-    // PRINT IT HERE
-    document.getElementById("excelPreview").innerHTML = html;
-}
-
-
-
-// -------------------------------
-// DAY 2 : GRIDSTACK + WIDGET PALETTE + SAVE/LOAD
-// -------------------------------
-
-var grid;
-
-// UNIQUE WIDGET ID GENERATOR
-function generateId() {
-    return "wid-" + Math.random().toString(36).substr(2, 9);
-}
-
-document.addEventListener("DOMContentLoaded", function () {
-    grid = GridStack.init({
-        cellHeight: 120,
-        float: true,
-        disableOneColumnMode: false
-    });
-
-    // Only load dashboard if we already have Excel cached in localStorage
-    if (localStorage.getItem("excelData")) {
-        importedData = JSON.parse(localStorage.getItem("excelData"));
-        importedColumns = Object.keys(importedData[0]);
-        LoadDashboard();
-    }
-
-});
-
-
-
-// ----------------------------------
-// 🔵 Add Chart Widget
-// ----------------------------------
-function AddChartWidget() {
-    AddWidget("chart");
-}
-
-// ----------------------------------
-// 🟢 Add Table Widget
-// ----------------------------------
-function AddTableWidget() {
-    AddWidget("table");
-}
-
-// ----------------------------------
-// 🟡 Add KPI Widget
-// ----------------------------------
-function AddKPIWidget() {
-    AddWidget("kpi");
-}
-
-// Common Widget Function
-function AddWidget(type) {
-    const id = "w_" + Date.now();
-
-    const item = document.createElement("div");
-    item.className = "grid-stack-item";
-    item.setAttribute("gs-w", "4");
-    item.setAttribute("gs-h", "4");
-    item.setAttribute("data-widget-id", id);
-    item.setAttribute("data-widget-type", type);
-
-    let bodyContent = "";
-
-    if (type === "chart") {
-        bodyContent = `
-            <canvas id="${id}_canvas"></canvas>
-        `;
-    } else {
-        bodyContent = `<p class="text-muted">Empty widget</p>`;
-    }
-
-    item.innerHTML = `
-      <div class="grid-stack-item-content bg-white shadow p-2 rounded border">
-        <div class="d-flex justify-content-between">
-          <h6>${type.toUpperCase()} Widget</h6>
-          <div>
-            <button class="btn btn-sm btn-info" onclick="ConfigureWidget('${id}')">⚙</button>
-            <button class="btn btn-sm btn-danger" onclick="RemoveWidget(this)">X</button>
-          </div>
-        </div>
-        <div class="widget-body">${bodyContent}</div>
-      </div>
-    `;
-
-    document.getElementById("grid-dashboard").appendChild(item);
-    grid.makeWidget(item);
-
-    if (type === "chart") {
-        InitDefaultChart(id);
-    }
-}
-
-function InitDefaultChart(id) {
-
-    const ctx = document.getElementById(id + "_canvas").getContext("2d");
-
-    // first column is label (Name)
     const labelCol = importedColumns[0];
-
-    // keep only numeric columns from the remaining ones
-    const numericColumns = importedColumns.slice(1).filter(col =>
-        importedData.every(r => r[col] === "" || !isNaN(Number(r[col])))
-    );
+    const numericCols = importedColumns.slice(1).filter(c => importedData.every(r => r[c] === '' || !isNaN(Number(r[c]))));
 
     const labels = importedData.map(r => r[labelCol]);
+    const datasets = numericCols.map(c => ({ label: c, data: importedData.map(r => Number(r[c]) || 0), backgroundColor: randomHexColor() }));
 
-    const datasets = numericColumns.map(col => ({
-        label: col,
-        data: importedData.map(r => Number(r[col])),
-        backgroundColor: randomColor(),
-        borderColor: randomColor(),
-        borderWidth: 1
-    }));
+    const canvas = document.getElementById(widgetId + '_canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
 
-    const chart = new Chart(ctx, {
-        type: "bar",
+    if (window[widgetId]) window[widgetId].destroy();
+    window[widgetId] = new Chart(ctx, {
+        type: 'bar',
         data: { labels, datasets },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false
-        }
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: true } } }
     });
-    window[id] = chart;
+
+    // store default config
+    window[widgetId + '_config'] = { type: 'bar', x: labelCol, y: numericCols, seriesColors: {}, legend: true };
 }
 
+// ---------- Open chart settings (populate selects/colors) ----------
+function OpenChartSettings(widgetId) {
+    if (!importedData || !importedData.length) { alert('Please import Excel first'); return; }
+    document.getElementById('currentWidgetId').value = widgetId;
 
-function ChangeChartType(id, type) {
-    let chart = window[id];
-    chart.config.type = type;
-    chart.update();
+    const cfg = window[widgetId + '_config'] || {};
+    document.getElementById('chartType').value = cfg.type || (window[widgetId] ? window[widgetId].config.type : 'bar');
+
+    // populate xAxis
+    const xSel = document.getElementById('xAxis');
+    xSel.innerHTML = importedColumns.map(c => `<option value="${c}">${c}</option>`).join('');
+    if (cfg.x) xSel.value = cfg.x;
+
+    // populate yAxisMulti
+    const ySel = document.getElementById('yAxisMulti');
+    ySel.innerHTML = importedColumns.map(c => `<option value="${c}">${c}</option>`).join('');
+    if (cfg.y && Array.isArray(cfg.y)) {
+        Array.from(ySel.options).forEach(o => o.selected = cfg.y.includes(o.value));
+    } else {
+        // default: auto select numeric cols
+        const numeric = importedColumns.slice(1).filter(c => importedData.every(r => r[c] === '' || !isNaN(Number(r[c]))));
+        Array.from(ySel.options).forEach(o => o.selected = numeric.includes(o.value));
+    }
+
+    // legend
+    document.getElementById('toggleLegend').checked = (cfg.legend !== undefined) ? cfg.legend : true;
+
+    // build color pickers for selected Ys
+    BuildColorPickers();
+
+    // show modal
+    new bootstrap.Modal(document.getElementById('widgetSettings')).show();
 }
 
-function ToggleColumn(id, datasetIndex) {
-    let chart = window[id];
-    let meta = chart.getDatasetMeta(datasetIndex);
+// when multi-select changes, rebuild color pickers
+document.addEventListener('change', function (e) {
+    if (e.target && e.target.id === 'yAxisMulti') BuildColorPickers();
+});
 
+function BuildColorPickers() {
+    const selected = Array.from(document.getElementById('yAxisMulti').selectedOptions).map(o => o.value);
+    const widgetId = document.getElementById('currentWidgetId').value;
+    const cfg = window[widgetId + '_config'] || {};
+    let html = '';
+    selected.forEach(col => {
+        const prev = (cfg.seriesColors && cfg.seriesColors[col]) ? cfg.seriesColors[col] : randomHexColor();
+        html += `<div class="d-flex align-items-center mb-2" style="gap:8px;">
+      <div style="min-width:140px">${col}</div>
+      <input type="color" class="series-color" data-col="${col}" value="${prev}">
+      <button class="btn btn-sm btn-outline-secondary ms-2" onclick="toggleSeriesPreview('${col}')">Hide/Show</button>
+    </div>`;
+    });
+    document.getElementById('colorsArea').innerHTML = html;
+}
+
+// toggle dataset visibility in currently selected widget (preview only)
+function toggleSeriesPreview(colName) {
+    const widgetId = document.getElementById('currentWidgetId').value;
+    const chart = window[widgetId];
+    if (!chart) return;
+    const idx = chart.data.datasets.findIndex(d => d.label === colName);
+    if (idx === -1) return;
+    const meta = chart.getDatasetMeta(idx);
     meta.hidden = meta.hidden === null ? true : !meta.hidden;
     chart.update();
 }
 
-function UpdateColor(id, datasetIndex, color) {
-    let chart = window[id];
-    chart.data.datasets[datasetIndex].backgroundColor = color;
-    chart.update();
-}
+// apply settings (build datasets from importedData)
+function ApplyWidgetSettings() {
+    const widgetId = document.getElementById('currentWidgetId').value;
+    const type = document.getElementById('chartType').value;
+    const xCol = document.getElementById('xAxis').value;
+    const ySelected = Array.from(document.getElementById('yAxisMulti').selectedOptions).map(o => o.value);
+    const legendToggle = document.getElementById('toggleLegend').checked;
 
-function randomColor() {
-    return `rgba(${Math.random() * 255}, ${Math.random() * 255}, ${Math.random() * 255}, 0.6)`;
-}
+    if (!xCol || !ySelected.length) { alert('Select X and at least one Y'); return; }
 
+    // series colors
+    const seriesColors = {};
+    Array.from(document.querySelectorAll('.series-color')).forEach(inp => seriesColors[inp.dataset.col] = inp.value);
 
+    const labels = importedData.map(r => r[xCol]);
+    const datasets = ySelected.map(col => ({
+        label: col,
+        data: importedData.map(r => Number(r[col]) || 0),
+        backgroundColor: seriesColors[col] || randomHexColor(),
+        borderColor: seriesColors[col] || randomHexColor(),
+        fill: type === 'line' ? false : true
+    }));
 
-function GenerateChartFromExcel() {
+    const canvas = document.getElementById(widgetId + '_canvas');
+    if (!canvas) { alert('Canvas missing for widget: ' + widgetId); return; }
+    const parent = canvas.closest('.widget-body');
+    if (parent) parent.style.height = '320px';
+    const ctx = canvas.getContext('2d');
 
-    const data = window.reportData;
-    if (!data || data.length < 2) return null;
-
-    const headers = data[0];         // First row → labels
-    const firstRow = data[1];        // Second row → values
-
-    const labels = headers.slice(1); // Skip first column
-    const values = firstRow.slice(1);
-
-    return {
-        labels: labels,
-        datasets: [{
-            label: firstRow[0] || "Data",
-            data: values
-        }]
-    };
-}
-
-function ConfigureWidget(id) {
-    document.getElementById("configWidgetId").value = id;
-    const chart = window[id];
-
-    if (chart) {
-        document.getElementById("chartTitle").value = chart.data.datasets[0].label;
-        document.getElementById("chartType").value = chart.config.type;
-    }
-
-    const modal = new bootstrap.Modal(document.getElementById("configModal"));
-    modal.show();
-}
-
-function SaveChartConfig() {
-    const id = document.getElementById("configWidgetId").value;
-    const newTitle = document.getElementById("chartTitle").value;
-    const newType = document.getElementById("chartType").value;
-
-    const oldChart = window[id];
-    const oldData = oldChart.data;
-
-    oldChart.destroy();
-
-    const ctx = document.getElementById(id + "_canvas").getContext("2d");
-
-    const newChart = new Chart(ctx, {
-        type: newType,
-        data: oldData,
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                title: { display: true, text: newTitle }
-            }
-        }
+    if (window[widgetId]) window[widgetId].destroy();
+    const chart = new Chart(ctx, {
+        type: type,
+        data: { labels, datasets },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: legendToggle } } }
     });
 
-    window[id] = newChart;
+    window[widgetId] = chart;
+    window[widgetId + '_config'] = { type, x: xCol, y: ySelected, seriesColors, legend: legendToggle };
 
-    bootstrap.Modal.getInstance(configModal).hide();
+    bootstrap.Modal.getInstance(document.getElementById('widgetSettings')).hide();
+
+    SaveDashboard();
 }
 
+// export current widget chart to PNG
+function ExportChartPNG() {
+    const widgetId = document.getElementById('currentWidgetId').value;
+    const chart = window[widgetId];
+    if (!chart) return alert('No chart to export');
+    const url = chart.toBase64Image();
+    const a = document.createElement('a'); a.href = url; a.download = widgetId + '_chart.png'; document.body.appendChild(a); a.click(); a.remove();
+}
 
-// ----------------------------------
-// ❌ Remove widget
-// ----------------------------------
+// ---------- Table & KPI initializers ----------
+function InitTable(widgetId) {
+    const table = document.getElementById(widgetId + '_table');
+    if (!table || !importedData || !importedData.length) { table && (table.innerHTML = '<div class="text-muted">No data</div>'); return; }
+    // build header + rows
+    let html = '<thead><tr>';
+    importedColumns.forEach(c => html += `<th>${c}</th>`);
+    html += '</tr></thead><tbody>';
+    importedData.forEach(r => {
+        html += '<tr>'; importedColumns.forEach(c => html += `<td>${r[c] ?? ''}</td>`); html += '</tr>';
+    });
+    html += '</tbody>';
+    table.innerHTML = html;
+    // initialize DataTable if jQuery DataTable available
+    if (window.jQuery && window.jQuery.fn && window.jQuery.fn.DataTable) {
+        try { $('#' + widgetId + '_table').DataTable(); } catch (e) { /* ignore */ }
+    }
+}
+function InitKPI(widgetId) {
+    if (!importedData || !importedData.length) { document.getElementById(widgetId + '_value').innerText = '0'; return; }
+    const col = importedColumns[1] || importedColumns[0];
+    GenerateKPI(widgetId, col, 'sum');
+}
+function GenerateKPI(id, column, type) {
+    const values = importedData.map(r => Number(r[column]) || 0);
+    let result = 0;
+    if (type === 'sum') result = values.reduce((a, b) => a + b, 0);
+    if (type === 'avg') result = values.reduce((a, b) => a + b, 0) / values.length;
+    if (type === 'min') result = Math.min(...values);
+    if (type === 'max') result = Math.max(...values);
+    document.getElementById(id + '_value').innerText = Number.isFinite(result) ? result : 0;
+}
+
+// ---------- Remove widget ----------
 function RemoveWidget(btn) {
     const item = btn.closest('.grid-stack-item');
+    if (!item) return;
     grid.removeWidget(item);
-    SaveDashboard(); // auto-save after delete
+    SaveDashboard();
 }
 
-
-// ----------------------------------
-// 💾 Save Dashboard to Local Storage
-// ----------------------------------
+// ---------- Save / Load Dashboard ----------
 function SaveDashboard() {
-
-    const layout = [];
-
-    document.querySelectorAll('.grid-stack-item').forEach(item => {
-
-        const node = item.gridstackNode;
-
-        layout.push({
-            id: item.getAttribute("data-widget-id"),
-            type: item.getAttribute("data-widget-type"),
-            x: node.x,
-            y: node.y,
-            w: node.w,
-            h: node.h
-        });
+    const layout = grid.save(false); // returns nodes array
+    // attach chartConfig if exists
+    layout.forEach(n => {
+        const cfg = window[n.id + '_config'];
+        if (cfg) n.chartConfig = cfg;
     });
-
-    localStorage.setItem("dashboardLayout", JSON.stringify(layout));
-
-    alert("Dashboard saved 🎉");
+    localStorage.setItem('dashboard', JSON.stringify(layout));
+    // no alert to avoid spam; you can uncomment
+    // alert('Dashboard saved');
 }
 
-
-// ----------------------------------
-// 🔁 Load Dashboard
-// ----------------------------------
 function LoadDashboard() {
+    const saved = JSON.parse(localStorage.getItem('dashboard') || 'null');
+    if (!saved || !Array.isArray(saved)) return;
+    // clear existing widgets
+    // remove all grid children
+    const existing = Array.from(document.querySelectorAll('#grid-dashboard .grid-stack-item'));
+    existing.forEach(e => grid.removeWidget(e));
+    // recreate widgets from saved
+    saved.forEach(n => {
+        const id = n.id || ('w_' + Date.now() + '_' + Math.floor(Math.random() * 9999));
+        const type = n.type || (n.el && n.el.dataset && n.el.dataset.type) || 'chart';
+        // create element similar to AddWidget but preserve x,y,w,h
+        const el = document.createElement('div');
+        el.className = 'grid-stack-item';
+        el.setAttribute('gs-x', n.x ?? 0);
+        el.setAttribute('gs-y', n.y ?? 0);
+        el.setAttribute('gs-w', n.w ?? 4);
+        el.setAttribute('gs-h', n.h ?? 4);
+        el.setAttribute('data-id', id);
+        el.setAttribute('data-type', type);
 
-    const data = localStorage.getItem("dashboardLayout");
-    if (!data) return;
-
-    const layout = JSON.parse(data);
-
-    layout.forEach(w => {
-
-        const item = document.createElement('div');
-        item.className = 'grid-stack-item';
-        item.setAttribute("gs-x", w.x);
-        item.setAttribute("gs-y", w.y);
-        item.setAttribute("gs-w", w.w);
-        item.setAttribute("gs-h", w.h);
-        item.setAttribute("data-widget-id", w.id);
-        item.setAttribute("data-widget-type", w.type);
-
-        let content = "";
-
-        if (w.type === "chart") {
-            content = `<canvas id="${w.id}_canvas"></canvas>`;
-        } else if (w.type === "table") {
-            content = `<p class="text-muted">Table widget (data coming soon)</p>`;
-        } else if (w.type === "kpi") {
-            content = `<h2 class="text-center text-primary">KPI</h2>`;
-        }
-
-        item.innerHTML = `
-          <div class="grid-stack-item-content bg-white shadow p-2 rounded border">
-            <div class="d-flex justify-content-between">
-              <strong>${w.type.toUpperCase()} Widget</strong>
-              <button class="btn btn-sm btn-danger" onclick="RemoveWidget(this)">X</button>
-            </div>
-            <div class="widget-body mt-2">
-              ${content}
-            </div>
+        let content = `
+      <div class="grid-stack-item-content bg-white shadow p-2 rounded border">
+        <div class="d-flex justify-content-between align-items-center">
+          <h6 class="mb-0">${type.toUpperCase()} Widget</h6>
+          <div>
+            ${type === 'chart' ? `<button class="btn btn-sm btn-info" onclick="OpenChartSettings('${id}')">⚙</button>` : ''}
+            <button class="btn btn-sm btn-danger" onclick="RemoveWidget(this)">X</button>
           </div>
-        `;
-
-        document.getElementById("grid-dashboard").appendChild(item);
-        grid.makeWidget(item);
-
-        // 🔁 recreate chart instance for loaded chart widgets
-        if (w.type === "chart") {
-            InitDefaultChart(w.id);
+        </div>
+        <div class="widget-body mt-2" style="height:260px; position:relative;">
+          ${type === 'chart' ? `<canvas id="${id}_canvas" style="width:100%; height:100%; display:block;"></canvas>` : ''}
+          ${type === 'table' ? `<div class="table-responsive"><table id="${id}_table" class="table table-sm table-striped"></table></div>` : ''}
+          ${type === 'kpi' ? `<div class="d-flex align-items-center justify-content-center" style="height:100%"><h2 id="${id}_value" class="mb-0 text-primary">0</h2></div>` : ''}
+        </div>
+      </div>
+    `;
+        el.innerHTML = content;
+        document.getElementById('grid-dashboard').appendChild(el);
+        grid.makeWidget(el);
+        // restore chart if config present
+        if (type === 'chart') {
+            const cfg = n.chartConfig || window[id + '_config'];
+            if (cfg && importedData && importedData.length) {
+                // restore config into window and render chart
+                window[id + '_config'] = cfg;
+                const labels = importedData.map(r => r[cfg.x]);
+                const datasets = cfg.y.map(col => ({
+                    label: col,
+                    data: importedData.map(r => Number(r[col]) || 0),
+                    backgroundColor: (cfg.seriesColors && cfg.seriesColors[col]) ? cfg.seriesColors[col] : randomHexColor()
+                }));
+                const canvas = document.getElementById(id + '_canvas');
+                if (canvas) {
+                    if (window[id]) window[id].destroy();
+                    window[id] = new Chart(canvas.getContext('2d'), {
+                        type: cfg.type,
+                        data: { labels, datasets },
+                        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: cfg.legend !== false } } }
+                    });
+                }
+            } else {
+                // fallback default
+                InitDefaultChart(id);
+            }
+        } else if (type === 'table') {
+            InitTable(id);
+        } else if (type === 'kpi') {
+            InitKPI(id);
         }
     });
 }
 
-
+// ---------------- Utility ----------------
+function randomHexColor() {
+    const r = Math.floor(Math.random() * 200) + 30;
+    const g = Math.floor(Math.random() * 200) + 30;
+    const b = Math.floor(Math.random() * 200) + 30;
+    return '#' + [r, g, b].map(x => x.toString(16).padStart(2, '0')).join('');
+}
